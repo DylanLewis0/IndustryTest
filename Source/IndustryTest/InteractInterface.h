@@ -7,19 +7,20 @@
 #include "InteractInterface.generated.h"
 
 // This class does not need to be modified.
-UINTERFACE(MinimalAPI)
+UINTERFACE(BlueprintType)
 class UInteractInterface : public UInterface
 {
 	GENERATED_BODY()
 };
 
-/**
- * 
- */
+// Used for any object that can be interacted with.
 class INDUSTRYTEST_API IInteractInterface
 {
 	GENERATED_BODY()
-
-	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category= "Interactable")
+	void interact();
+
+	virtual void interact_Implementation();
 };
