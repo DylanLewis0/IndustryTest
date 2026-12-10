@@ -2,32 +2,56 @@
 
 
 #include "DecorComponent.h"
+#include "Components/PrimitiveComponent.h"
 
 // Sets default values
-ADecorComponent::ADecorComponent()
+UDecorComponent::UDecorComponent()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryComponentTick.bCanEverTick = true;
+
+	this->SetCollisionProfileName(TEXT("NoCollision"));
+	this->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	this->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Ignore);
+
+	this->SetCollisionResponseToChannel(ECollisionChannel::ECC_GameTraceChannel1, ECollisionResponse::ECR_Block);
 
 }
 
 // Called when the game starts or when spawned
-void ADecorComponent::BeginPlay()
+void UDecorComponent::BeginPlay()
 {
 	Super::BeginPlay();
+
+	scaleBoxToOwnerSize();
 	
 }
 
 // Called every frame
-void ADecorComponent::Tick(float DeltaTime)
+void UDecorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::Tick(DeltaTime);
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 }
 
-void ADecorComponent::interact_Implementation() {
+void UDecorComponent::interact_Implementation() {
 	
 	if (GEngine) {
 		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, TEXT("Decor Component Interacted with"));
 	}
+}
+
+void UDecorComponent::scaleBoxToOwnerSize() {
+	AActor* owner = GetOwner();
+
+	if (!owner) return;
+
+	UPrimitiveComponent* ownerMesh = Cast<UPrimitiveComponent>(owner->GetRootComponent());
+	if (ownerMesh) {
+		
+		this->SetBoxExtent(ownerMesh->GetLocalBounds().BoxExtent);
+		this->SetRelativeLocation(ownerMesh->GetLocalBounds().Origin);
+
+	}
+
 }

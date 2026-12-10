@@ -3,27 +3,31 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "Components/BoxComponent.h"
 #include "InteractInterface.h"
 #include "DecorComponent.generated.h"
 
-UCLASS()
-class INDUSTRYTEST_API ADecorComponent : public AActor, public IInteractInterface
+UCLASS(ClassGroup = (Decor), meta=(BlueprintSpawnableComponent), DisplayName = "Decor Component")
+class INDUSTRYTEST_API UDecorComponent : public UBoxComponent, public IInteractInterface
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ADecorComponent();
+	UDecorComponent();
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
+
+
 public:	
 	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	virtual void interact_Implementation() override;
-	 
+
+	void scaleBoxToOwnerSize();
+
 };
