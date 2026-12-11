@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
+#include "InteractorInterface.h"
 #include "InteractInterface.generated.h"
 
 // This class does not need to be modified.
@@ -20,7 +21,5 @@ class INDUSTRYTEST_API IInteractInterface
 public:
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category= "Interactable")
-	void interact();
-
-	virtual void interact_Implementation();
+	void interact(TScriptInterface<IInteractorInterface>& interactor);
 };

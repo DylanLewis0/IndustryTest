@@ -11,7 +11,7 @@ AIndustryTestPlayer::AIndustryTestPlayer()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-	interactReach = 0;
+	interactReach = 1;
 
 }
 
@@ -21,6 +21,7 @@ void AIndustryTestPlayer::BeginPlay()
 	Super::BeginPlay();
 
 	fpCamera = FindComponentByClass<UCameraComponent>();
+	grabLocation = Cast<USceneComponent>(fpCamera->GetChildComponent(0));
 	
 }
 
@@ -41,6 +42,15 @@ void AIndustryTestPlayer::SetupPlayerInputComponent(UInputComponent* PlayerInput
 void AIndustryTestPlayer::attemptInteract() {
 	if (!this->fpCamera) return;
 
+	onStopInteraction.ExecuteIfBound();
+
+	if (onStopInteraction.IsBound()) {
+		onStopInteraction.Unbind();
+		return;
+	}
+	
+
+
 	FVector startLocation = fpCamera->GetComponentLocation();
 	FVector direction = fpCamera->GetForwardVector();
 	FVector endLocation = (direction * interactReach) + startLocation;
@@ -56,9 +66,27 @@ void AIndustryTestPlayer::attemptInteract() {
 		UPrimitiveComponent* hitComponent = hit.GetComponent();
 
 		if (hitComponent && hitComponent->Implements<UInteractInterface>()) {
-			IInteractInterface::Execute_interact(hitComponent);
+			TScriptInterface<IInteractorInterface> interactor;
+			interactor.SetObject(this);
+			interactor.SetInterface(Cast<IInteractorInterface>(this));
+			
+			IInteractInterface::Execute_interact(hitComponent, interactor);
 
 		}
 	}
 }
 
+FOnStopInteraction& AIndustryTestPlayer::getStopInteractionDelegate() {
+	return onStopInteraction;
+}
+
+FVector AIndustryTestPlayer::getPositon() {
+	
+
+	FVector startLocation = fpCamera->GetComponentLocation();
+	FVector direction = fpCamera->GetForwardVector();
+	FVector endLocation = (direction * interactReach) + startLocation;
+
+	return endLocation;
+
+}

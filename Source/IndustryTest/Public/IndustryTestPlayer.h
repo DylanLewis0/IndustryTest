@@ -4,12 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "InteractorInterface.h"
 #include "IndustryTestPlayer.generated.h"
 
 class UCameraComponent;
 
 UCLASS(Blueprintable, BlueprintType)
-class INDUSTRYTEST_API AIndustryTestPlayer : public ACharacter
+class INDUSTRYTEST_API AIndustryTestPlayer : public ACharacter, public IInteractorInterface
 {
 	GENERATED_BODY()
 
@@ -31,6 +32,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Action")
 	void attemptInteract();
 
+	virtual FOnStopInteraction& getStopInteractionDelegate();
+
+	virtual FVector getPositon() override;
+
 private:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera", meta = (AllowPrivateAccess = "true"))
@@ -38,5 +43,10 @@ private:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interact", meta = (AllowPrivateAccess = "true"))
 	float interactReach;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interact", meta = (AllowPrivateAccess = "true"))
+	USceneComponent* grabLocation;
+
+	FOnStopInteraction onStopInteraction;
 
 };

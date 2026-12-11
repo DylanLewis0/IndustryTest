@@ -6,7 +6,9 @@
 #include "UObject/Interface.h"
 #include "InteractorInterface.generated.h"
 
-// This class does not need to be modified.
+DECLARE_DELEGATE(FOnStopInteraction);
+
+
 UINTERFACE(MinimalAPI)
 class UInteractorInterface : public UInterface
 {
@@ -22,5 +24,7 @@ class INDUSTRYTEST_API IInteractorInterface
 
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
-	virtual FMulticastScriptDelegate* GetStopInteractionDelegate() = 0;
+	virtual FOnStopInteraction& getStopInteractionDelegate() = 0;
+
+	virtual FVector getPositon() = 0;
 };

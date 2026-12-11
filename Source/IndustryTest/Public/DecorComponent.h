@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Components/BoxComponent.h"
 #include "InteractInterface.h"
+#include "DecorData.h"
 #include "DecorComponent.generated.h"
 
 UCLASS(ClassGroup = (Decor), meta=(BlueprintSpawnableComponent), DisplayName = "Decor Component")
@@ -26,8 +27,21 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	virtual void interact_Implementation() override;
+	virtual void interact_Implementation(TScriptInterface<IInteractorInterface>& interactor) override;
 
 	void scaleBoxToOwnerSize();
 
+	void drop();
+
+private: 
+	
+	bool following;
+
+	TScriptInterface<IInteractorInterface> interactorsInterface;
+
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (AllowPrivateAccess = "true"))
+	float followSpeed;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UDecorData> decorConfig;
 };
