@@ -6,6 +6,8 @@
 #include "Components/BoxComponent.h"
 #include "InteractInterface.h"
 #include "DecorData.h"
+#include "Engine/OverlapResult.h"
+#include "StyleSynergyStruct.h"
 #include "DecorComponent.generated.h"
 
 UCLASS(ClassGroup = (Decor), meta=(BlueprintSpawnableComponent), DisplayName = "Decor Component")
@@ -33,8 +35,24 @@ public:
 
 	void drop();
 
+	TArray<FOverlapResult> checkNearbyDecor(float radius);
+
+	void addNearbyDecor(TObjectPtr<UDecorData> newDecor);
+
+	void removeNearbyDecor(TObjectPtr<UDecorData> decorToRemove);
+
+	void addSynergy(int8 synergyToAdd);
+
+	void removeSynergy(int8 synergyToRemove);
+
+	void showDebugSynergy();
+
+
+
 private: 
 	
+	int8 synergy;
+
 	bool following;
 
 	TScriptInterface<IInteractorInterface> interactorsInterface;
@@ -42,6 +60,12 @@ private:
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (AllowPrivateAccess = "true"))
 	float followSpeed;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"), Category = "Data")
 	TObjectPtr<UDecorData> decorConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Synergy", meta = (AllowPrivateAccess = "true"))
+	float synergyCheckRadius;
+	UDataTable* synergyTable;
+
+
 };

@@ -4,6 +4,7 @@
 #include "IndustryTestPlayer.h"
 #include "Camera/CameraComponent.h"
 #include "InteractInterface.h"
+#include "Components/CapsuleComponent.h"
 
 
 // Sets default values
@@ -86,6 +87,15 @@ FVector AIndustryTestPlayer::getPositon() {
 	FVector startLocation = fpCamera->GetComponentLocation();
 	FVector direction = fpCamera->GetForwardVector();
 	FVector endLocation = (direction * interactReach) + startLocation;
+
+	float floorLevel = GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+
+	float safeHoldingHeight = floorLevel + 50;
+
+	if (endLocation.Z < safeHoldingHeight) {
+		endLocation.Z = safeHoldingHeight;
+	}
+
 
 	return endLocation;
 

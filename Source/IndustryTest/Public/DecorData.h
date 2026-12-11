@@ -15,10 +15,8 @@ class INDUSTRYTEST_API UDecorData : public UDataAsset
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditDefaultsOnly)
-	FString testName;
-
-	UPROPERTY(EditDefaultsOnly, meta = (Categories = "Decor.Themes."))
-	FGameplayTag style;
+	public:
+		UPROPERTY(EditDefaultsOnly, meta = (Categories = "Decor.Themes."))
+		FGameplayTag style;
 	
 };

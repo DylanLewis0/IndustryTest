@@ -2,6 +2,10 @@
 
 
 #include "DecorComponent.h"
+#include "Engine/World.h"
+#include "Engine/EngineTypes.h"
+#include "UObject/ConstructorHelpers.h"
+#include "DrawDebugHelpers.h"
 #include "Components/PrimitiveComponent.h"
 
 // Sets default values
@@ -12,6 +16,12 @@ UDecorComponent::UDecorComponent()
 
 	following = false;
 	interactorsInterface = nullptr;
+	synergyCheckRadius = 150;
+
+	static ConstructorHelpers::FObjectFinder<UDataTable> DataTableAsset(TEXT("/Game/Datatables/StyleSynergies.StyleSynergies"));
+
+	synergyTable = DataTableAsset.Object;
+
 
 	this->SetCollisionProfileName(TEXT("NoCollision"));
 	this->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -28,6 +38,18 @@ void UDecorComponent::BeginPlay()
 
 	scaleBoxToOwnerSize();
 	
+
+	for (FOverlapResult& overlapDecor : checkNearbyDecor(synergyCheckRadius)) {
+
+		UDecorComponent* foundComponent = Cast<UDecorComponent>(overlapDecor.GetComponent());
+
+		if (foundComponent) {
+			addNearbyDecor(foundComponent->decorConfig);
+			foundComponent->addNearbyDecor(decorConfig);
+		}
+
+	}
+
 }
 
 // Called every frame
@@ -52,6 +74,18 @@ void UDecorComponent::interact_Implementation(TScriptInterface<IInteractorInterf
 	interactor->getStopInteractionDelegate().BindUObject(this, &UDecorComponent::drop);
 	
 	UPrimitiveComponent* ownerRootMesh = Cast<UPrimitiveComponent>(GetOwner()->GetRootComponent());
+
+	for (FOverlapResult& overlapDecor : checkNearbyDecor(synergyCheckRadius)) {
+
+		UDecorComponent* foundComponent = Cast<UDecorComponent>(overlapDecor.GetComponent());
+
+		if (foundComponent) {
+			removeNearbyDecor(foundComponent->decorConfig);
+			foundComponent->removeNearbyDecor(decorConfig);
+		}
+
+	}
+
 
 	interactorsInterface = interactor;
 	following = true;
@@ -99,5 +133,108 @@ void UDecorComponent::drop() {
 	else{
 		GetOwner()->SetActorLocation(endLocation);
 	}
+
+
+	for (FOverlapResult& overlapDecor : checkNearbyDecor(synergyCheckRadius)) {
+		
+		UDecorComponent* foundComponent = Cast<UDecorComponent>(overlapDecor.GetComponent());
+
+		if (foundComponent) {
+			addNearbyDecor(foundComponent->decorConfig);
+			foundComponent->addNearbyDecor(decorConfig);
+		}
+
+	}
+
+
+
+}
+
+TArray<FOverlapResult> UDecorComponent::checkNearbyDecor(float radius) {
+	
+	FCollisionShape checkShape = FCollisionShape::MakeSphere(radius);
+
+	TArray<FOverlapResult> decorOverlaps;
+	
+	FCollisionQueryParams parameters;
+	parameters.AddIgnoredActor(GetOwner());
+
+	bool hasHits = GetWorld()->OverlapMultiByChannel(decorOverlaps, GetOwner()->GetActorLocation(), FQuat::Identity, ECC_GameTraceChannel1, checkShape, parameters);
+
+	return decorOverlaps;
+
+
+}
+
+void UDecorComponent::addNearbyDecor(TObjectPtr<UDecorData> newDecor) {
+	
+	FString styleString =  newDecor->style.ToString();
+
+	int32 lastDotLocation;
+
+	if (styleString.FindLastChar('.', lastDotLocation)) {
+		
+		FName rowName = FName(*styleString.RightChop(lastDotLocation + 1));
+
+		FStyleSynergyStruct* foundRow = synergyTable->FindRow<FStyleSynergyStruct>(rowName, "Style look up");
+
+		if (foundRow) {
+
+			if (foundRow->positiveSynergyStyles.HasTag(decorConfig->style)) addSynergy(10);
+
+			else if (foundRow->negativeSynergyStyles.HasTag(decorConfig->style)) removeSynergy(10);
+
+		}
+
+	}
+
+}
+
+void UDecorComponent::removeNearbyDecor(TObjectPtr<UDecorData> decorToRemove) {
+	
+	FString styleString = decorToRemove->style.ToString();
+
+	int32 lastDotLocation;
+
+	if (styleString.FindLastChar('.', lastDotLocation)) {
+
+		FName rowName = FName(*styleString.RightChop(lastDotLocation + 1));
+
+		FStyleSynergyStruct* foundRow = synergyTable->FindRow<FStyleSynergyStruct>(rowName, "Style look up");
+
+		if (foundRow) {
+
+			if (foundRow->positiveSynergyStyles.HasTag(decorConfig->style)) removeSynergy(10);
+
+			else if (foundRow->negativeSynergyStyles.HasTag(decorConfig->style)) addSynergy(10);
+
+		}
+
+	}
+
+}
+
+
+
+void UDecorComponent::addSynergy(int8 synergyToAdd) {
+	synergy += synergyToAdd;
+	showDebugSynergy();
+}
+
+void UDecorComponent::removeSynergy(int8 synergyToRemove) {
+	synergy -= synergyToRemove;
+	showDebugSynergy();
+}
+
+void UDecorComponent::showDebugSynergy() {
+
+	FVector center = GetComponentLocation();
+
+	float halfHeight =  GetScaledBoxExtent().Z;
+
+	FVector textLocation = center + FVector(0, 0, halfHeight);
+
+	DrawDebugString(GetWorld(), textLocation, FString::FromInt(synergy), nullptr, FColor::Purple, 5.0, true, 10.0);
+
 
 }
