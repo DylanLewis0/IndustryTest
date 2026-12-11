@@ -45,6 +45,7 @@ void AIndustryTestPlayer::attemptInteract() {
 
 	onStopInteraction.ExecuteIfBound();
 
+	//Prevents player from accidently interacting with the object they just finished interacting with. Objects that dont have uninteract behaviour shouldnt subscribe.
 	if (onStopInteraction.IsBound()) {
 		onStopInteraction.Unbind();
 		return;
@@ -87,8 +88,12 @@ FVector AIndustryTestPlayer::getPositon() {
 	FVector startLocation = fpCamera->GetComponentLocation();
 	FVector direction = fpCamera->GetForwardVector();
 	FVector endLocation = (direction * interactReach) + startLocation;
+	
+
+	//Calculations to prevent sticking to floors
 
 	float floorLevel = GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+
 
 	float safeHoldingHeight = floorLevel + 50;
 

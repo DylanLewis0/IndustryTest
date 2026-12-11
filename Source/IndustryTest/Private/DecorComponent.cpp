@@ -16,7 +16,7 @@ UDecorComponent::UDecorComponent()
 
 	following = false;
 	interactorsInterface = nullptr;
-	synergyCheckRadius = 150;
+	synergyCheckRadius = 300;
 
 	static ConstructorHelpers::FObjectFinder<UDataTable> DataTableAsset(TEXT("/Game/Datatables/StyleSynergies.StyleSynergies"));
 
@@ -50,6 +50,7 @@ void UDecorComponent::BeginPlay()
 
 	}
 
+
 }
 
 // Called every frame
@@ -63,13 +64,21 @@ void UDecorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActor
 
 	}
 
+
+
+	//Prints the style to the screen for debugging purposes
+
+	FVector center = GetComponentLocation();
+
+	float halfHeight = GetScaledBoxExtent().Z;
+
+	FVector textLocation = center + FVector(0, 0, halfHeight + 10);
+
+	DrawDebugString(GetWorld(), textLocation, decorConfig->style.ToString(), nullptr, FColor::Purple, 0.0, true, 2.0);
+
 }
 
 void UDecorComponent::interact_Implementation(TScriptInterface<IInteractorInterface>& interactor) {
-	
-	if (GEngine) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, TEXT("Decor Component Interacted with"));
-	}
 
 	interactor->getStopInteractionDelegate().BindUObject(this, &UDecorComponent::drop);
 	
@@ -108,6 +117,8 @@ void UDecorComponent::scaleBoxToOwnerSize() {
 
 }
 
+
+//Called via delegate sent by an interactor.
 void UDecorComponent::drop() {
 	following = false;
 	interactorsInterface = nullptr;
@@ -127,7 +138,12 @@ void UDecorComponent::drop() {
 	if (hasHit) {
 		FVector dropLocation = hit.Location;
 
-		GetOwner()->SetActorLocation(dropLocation + halfHeight);
+		float zOffset = GetScaledBoxExtent().Z - GetRelativeLocation().Z;
+
+		FVector finalDropPoint = FVector(dropLocation.X, dropLocation.Y, dropLocation.Z + zOffset);
+
+		GetOwner()->SetActorLocation(finalDropPoint);
+
 	}
 
 	else{
@@ -234,7 +250,7 @@ void UDecorComponent::showDebugSynergy() {
 
 	FVector textLocation = center + FVector(0, 0, halfHeight);
 
-	DrawDebugString(GetWorld(), textLocation, FString::FromInt(synergy), nullptr, FColor::Purple, 5.0, true, 10.0);
+	DrawDebugString(GetWorld(), textLocation, FString::FromInt(synergy), nullptr, FColor::Purple, 5.0, true, 2.0);
 
 
 }
